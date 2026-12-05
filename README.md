@@ -22,11 +22,51 @@ Execute the C Program for the desired output.
 
 ## Write a C program that illustrates two processes communicating using shared memory.
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+#include <sys/wait.h>
 
+int main()
+{
+    int shmid;
+    char *shared_memory;
+
+    shmid = shmget(1234, 1024, 0666 | IPC_CREAT);
+
+    shared_memory = (char *)shmat(shmid, NULL, 0);
+
+    pid_t pid = fork();
+
+    if (pid == 0)
+    {
+        printf("Child process reading message: %s\n", shared_memory);
+
+        shmdt(shared_memory);
+        exit(0);
+    }
+    else
+    {
+        sprintf(shared_memory, "Hello from Parent Process");
+
+        printf("Parent process wrote message\n");
+
+        wait(NULL);
+
+        shmdt(shared_memory);
+
+        shmctl(shmid, IPC_RMID, NULL);
+    }
+
+    return 0;
+}
 
 
 
 ## OUTPUT
+<img width="666" height="132" alt="image" src="https://github.com/user-attachments/assets/42e499f9-ad7f-4ddf-9b9a-26d4ff59af11" />
 
 
 # RESULT:
